@@ -11,6 +11,8 @@ const P = {
 const svg = n => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", P[n]); if (n === "other") s.style.strokeWidth = 3.4; s.append(p); return s; };
 const TABS = [["fil", "Fil"], ["msg", "Messages"], ["social", "Réseaux"], ["mail", "E-mails"], ["call", "Appels"], ["other", "Autres"]];
 
+// Tout ce qui vient d'un réseau social va aussi dans « Réseaux », messages privés compris.
+const SOC = new Set(["com.instagram.android", "com.instagram.barcelona", "com.facebook.katana", "com.facebook.lite", "com.facebook.orca", "com.twitter.android", "com.zhiliaoapp.musically", "com.ss.android.ugc.trill", "com.snapchat.android", "com.reddit.frontpage", "com.linkedin.android", "com.pinterest", "com.google.android.youtube", "tv.twitch.android.app", "xyz.blueskyweb.app", "org.joinmastodon.android", "com.bereal.ft", "com.tumblr", "com.discord"]);
 let all = [], view = [], tab = "fil", person = null, query = "", demo = false, state = {};
 let pos = 0, vel = 0, target = null, raf = 0, last = 0, tickAt = 0, H = 500, cardH = 300, focusY = 200;
 const nodes = new Map();
@@ -69,7 +71,7 @@ function reload() {
 function refilter(keep) {
   const cur = keep && pos > .5 && view[Math.round(pos)] ? view[Math.round(pos)].id : null;
   const q = norm(query);
-  view = all.filter(m => person ? norm(m.who) === person.key || norm(m.group) === person.key : tab === "fil" ? m.cat !== "other" : m.cat === tab);
+  view = all.filter(m => person ? norm(m.who) === person.key || norm(m.group) === person.key : tab === "fil" ? m.cat !== "other" : m.cat === tab || (tab === "social" && SOC.has(m.pkg)));
   if (q) view = (person ? view : all).filter(m => norm(m.who + " " + m.group + " " + m.text + " " + m.app).includes(q));
   const i = cur ? view.findIndex(m => m.id === cur) : -1;
   pos = i >= 0 ? i : 0; vel = 0; target = null;
@@ -204,6 +206,8 @@ function empty() {
   const v = $("void"); v.textContent = ""; v.hidden = view.length > 0; if (view.length) return;
   if (query) v.append(el("h2", "", "Aucun résultat"), el("p", "", `Rien ne contient « ${query} ».`));
   else if (!all.length) { v.append(el("h2", "", "La première carte arrive bientôt"), el("p", "", "Chaque nouvelle notification se posera ici. Pour remplir la pile tout de suite, ajoute tes SMS et tes appels."), btn("main", "Ajouter SMS et appels", () => openSettings())); }
+  else if (N && !state.listen && tab !== "call") v.append(el("h2", "", "L'accès aux notifications est coupé"), el("p", "", "Sans lui, Strates ne voit que tes SMS et tes appels."), btn("main", "Donner accès aux notifications", () => N.ask("listen")), btn("sec", "Android refuse ? Voir comment faire", openSettings));
+  else if (tab === "social") v.append(el("h2", "", "Pas encore de notification de réseau"), el("p", "", "Instagram, Facebook, TikTok et les autres apparaîtront ici dès leur prochaine notification. Strates ne peut pas récupérer celles d'avant l'installation, ni les publications de leur fil."), el("p", "", "Toujours vide ? Vérifie que les notifications de ces applis sont activées dans Android."));
   else v.append(el("h2", "", "Rien dans ce filtre"), el("p", "", tab === "other" ? "Les notifications d'applis hors messages, réseaux et e-mails se rangent ici, à l'écart du fil." : "Les prochaines notifications de ce type arriveront ici."));
 }
 

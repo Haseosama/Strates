@@ -6,7 +6,7 @@ Tous tes échanges dans une seule pile de cartes : messages, réseaux, e-mails e
 
 ## Installer
 
-1. Télécharge [`apk/Strates-1.1.apk`](apk/Strates-1.1.apk) sur le téléphone et ouvre-le (Android 8 ou plus récent).
+1. Télécharge [`apk/Strates-1.2.apk`](apk/Strates-1.2.apk) sur le téléphone et ouvre-le (Android 8 ou plus récent).
 2. Dans Strates, touche **Donner accès aux notifications**.
 3. Si Android affiche « Paramètre restreint » : infos de l'appli → menu ⋮ → **Autoriser les paramètres restreints**, puis recommence l'étape 2.
 4. Facultatif : ajoute les appels et les SMS dans les réglages.

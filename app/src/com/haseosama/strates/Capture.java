@@ -124,8 +124,9 @@ public class Capture extends NotificationListenerService {
         String pkg = s.getPackageName();
         Notification n = s.getNotification();
         if (n == null || pkg.equals(getPackageName()) || pkg.equals("android") || pkg.equals("com.android.systemui")) return false;
-        if ((n.flags & (Notification.FLAG_ONGOING_EVENT | Notification.FLAG_FOREGROUND_SERVICE
-                | Notification.FLAG_GROUP_SUMMARY)) != 0) return false;
+        if ((n.flags & (Notification.FLAG_ONGOING_EVENT | Notification.FLAG_FOREGROUND_SERVICE)) != 0) return false;
+        // Un résumé de groupe fait doublon, sauf quand un réseau social n'envoie que lui.
+        if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0 && (!SOCIAL.contains(pkg) || hasChildren(s))) return false;
         if (n.category != null && SKIP_CAT.contains(n.category)) return false;
         Store db = Store.get(this);
         if (db.hidden().contains(pkg)) return false;
@@ -192,6 +193,13 @@ public class Capture extends NotificationListenerService {
         long t = s.getPostTime();
         return db.add(hash(key + "|" + title + "|" + text + "|" + t), pkg, app, cat, title, "", text, t, false,
                 avatar(db, n, pkg, title), pic, key, 600000);
+    }
+
+    private boolean hasChildren(StatusBarNotification s) {
+        StatusBarNotification[] all = getActiveNotifications();
+        if (all != null) for (StatusBarNotification o : all)
+            if (!o.getKey().equals(s.getKey()) && s.getGroupKey().equals(o.getGroupKey())) return true;
+        return false;
     }
 
     private String store(Store db, Object p, String name) {

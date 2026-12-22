@@ -30,6 +30,9 @@ with sync_playwright() as p:
     g.mouse.move(300, 500); g.mouse.down(); g.mouse.move(120, 505, steps=5); g.mouse.up(); assert g.evaluate("tab") == "msg"
     g = page("true"); assert g.evaluate("view.map(m=>m.id).join()") == "n1,n2,s2"
     assert g.evaluate("window.XSS") is None
+    g.evaluate("setTab('social')"); assert "Pas encore" in g.inner_text("#void")
+    g.evaluate("D.push(b({id:'n9',pkg:'com.instagram.android',app:'Instagram',who:'Ana',text:'mp',t:now}));reload()"); assert g.evaluate("view.map(m=>m.id).join()") == "n9"
+    g.evaluate("state.listen=false;D.pop();L=false;reload()"); assert "coupé" in g.inner_text("#void"); g.evaluate("L=true;reload();setTab('fil')")
     g.get_by_role("button", name="Répondre").first.click(); g.fill("textarea", "salut"); g.click("text=Envoyer")
     assert g.evaluate("calls[0].slice(0,3).join()") == "reply,k1,salut"
     g.evaluate("go(1)"); g.wait_for_timeout(800); g.mouse.click(180, 600); g.wait_for_timeout(100); g.click("text=Tout voir avec"); assert g.evaluate("view.length") == 2
