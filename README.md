@@ -6,7 +6,7 @@ Tous tes échanges dans une seule pile de cartes : messages, réseaux, e-mails e
 
 ## Installer
 
-1. Télécharge [`apk/Strates-1.0.apk`](apk/Strates-1.0.apk) sur le téléphone et ouvre-le (Android 8 ou plus récent).
+1. Télécharge [`apk/Strates-1.1.apk`](apk/Strates-1.1.apk) sur le téléphone et ouvre-le (Android 8 ou plus récent).
 2. Dans Strates, touche **Donner accès aux notifications**.
 3. Si Android affiche « Paramètre restreint » : infos de l'appli → menu ⋮ → **Autoriser les paramètres restreints**, puis recommence l'étape 2.
 4. Facultatif : ajoute les appels et les SMS dans les réglages.
@@ -19,6 +19,7 @@ Tous tes échanges dans une seule pile de cartes : messages, réseaux, e-mails e
 - Fais glisser le doigt sur la frise de droite pour sauter à un jour.
 - Touche la carte de devant pour la lire en entier ou répondre.
 - **Historique** réunit tout ce que tu as échangé avec une personne, toutes applis confondues.
+- Les cartes sont en verre translucide ; « Pleines » dans les réglages les rend opaques, plus lisibles et plus légères pour le téléphone.
 - La couleur d'une carte est celle du ciel à l'heure où elle est arrivée.
 
 ## Limites

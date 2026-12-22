@@ -34,6 +34,7 @@ with sync_playwright() as p:
     assert g.evaluate("calls[0].slice(0,3).join()") == "reply,k1,salut"
     g.evaluate("go(1)"); g.wait_for_timeout(800); g.mouse.click(180, 600); g.wait_for_timeout(100); g.click("text=Tout voir avec"); assert g.evaluate("view.length") == 2
     g.evaluate("onBack()"); g.click("#gear"); g.wait_for_timeout(200); shot(g, "reglages")
+    g.click("text=Pleines"); assert g.evaluate("document.body.className") == "plain"; g.click("text=Verre")
     g = page("false"); shot(g, "accueil"); g.click("text=Donner accès"); assert g.evaluate("calls[0][1]") == "listen"
     g = page(None, 915, 412); shot(g, "paysage")
     print("erreurs :", err); sys.exit(bool(err))

@@ -8,12 +8,16 @@
 <style>
 @font-face{font-family:Bricolage;src:url(bricolage.woff2) format("woff2");font-weight:200 800}
 :root{--it:0px;--ib:0px;--il:0px;--ir:0px;--nuit:#11131c;--craie:#eef0f6;--brume:#a3a9bd;--trait:#2c3042;--ambre:#f2a65a;--pan:#1b1e2b}
+@property --g1{syntax:'<color>';inherits:true;initial-value:#11131c}
+@property --g2{syntax:'<color>';inherits:true;initial-value:#11131c}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--nuit);color:var(--craie);font:400 16px/1.4 Bricolage,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ambre);outline-offset:2px}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 [hidden]{display:none!important}
+#glow{position:absolute;inset:0;transition:--g1 .7s,--g2 .7s;background:radial-gradient(75% 42% at 12% 30%,var(--g2),transparent),radial-gradient(90% 48% at 92% 68%,var(--g1),transparent),radial-gradient(70% 34% at 20% 100%,var(--g2),transparent);opacity:.62}
+.plain #glow{display:none}
 #app{position:absolute;inset:0;padding:var(--it) var(--ir) var(--ib) var(--il);display:flex;flex-direction:column}
 header{display:flex;align-items:center;gap:4px;padding:10px 8px 6px 20px;min-height:64px;position:relative;z-index:5}
 #when{flex:1;min-width:0}
@@ -36,6 +40,20 @@ header{display:flex;align-items:center;gap:4px;padding:10px 8px 6px 20px;min-hei
 .acts{display:flex;gap:8px;flex:none;margin-top:10px}
 .acts button{flex:1;min-width:0;height:48px;border-radius:14px;background:color-mix(in srgb,currentColor 13%,transparent);font-weight:600;font-size:15px;text-align:center;white-space:nowrap}
 .acts button:active{background:color-mix(in srgb,currentColor 26%,transparent)}
+/* verre : teinte translucide, flou de l'arrière-plan, liseré clair en haut et reflet qui suit le défilement */
+.glass .card{color:#fff;background:linear-gradient(165deg,#ffffff1f,#ffffff05 32%,#ffffff00 70%,#ffffff14),var(--tint);box-shadow:inset 0 1px 1px #ffffff9e,inset 1px 0 1px #ffffff3d,inset -1px 0 1px #ffffff24,inset 0 -1px 1px #ffffff4a,inset 0 0 22px #ffffff17,0 -8px 26px #00000052}
+.glass .card.blur{-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3)}
+.glass .card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(112deg,transparent 38%,#ffffff17 47%,#ffffff0a 53%,transparent 60%);transform:translateX(var(--sh,0%))}
+.glass .nm,.glass .hr,.glass .body{text-shadow:0 1px 3px #00000059}
+.glass .nm small{opacity:.92}
+.glass .acts button{background:#ffffff24;box-shadow:inset 0 1px 1px #ffffff6b,inset 0 -1px 1px #ffffff24}
+.glass .acts button:active{background:#ffffff45}
+.glass .far .body,.glass .far .pic{visibility:hidden}
+.glass .av{background:#ffffff2e}
+.glass nav{margin:0 10px 6px;padding:5px;border-radius:26px;background:#ffffff17;box-shadow:inset 0 1px 1px #ffffff6b,inset 0 -1px 1px #ffffff2b}
+.glass nav button{height:54px;border-radius:21px;color:#dde0ea}
+.glass nav button[aria-pressed=true]{color:#fff;background:#ffffff33;box-shadow:inset 0 1px 1px #ffffff80,inset 0 -1px 1px #ffffff33}
+.glass #sub{color:#ced2df}
 #rail{position:absolute;right:0;top:0;bottom:0;width:44px;touch-action:none}
 #rail i{position:absolute;right:14px;height:2px;border-radius:1px;background:var(--brume);opacity:.5;width:8px}
 #rail b{position:absolute;right:10px;width:22px;height:6px;margin-top:-2px;border-radius:3px;background:var(--craie)}
@@ -70,6 +88,7 @@ nav button[aria-pressed=true]{color:var(--nuit);background:var(--ambre)}
 </style>
 </head>
 <body>
+<div id="glow"></div>
 <div id="app">
   <header>
     <button class="ib" id="back" aria-label="Revenir au fil" hidden></button>

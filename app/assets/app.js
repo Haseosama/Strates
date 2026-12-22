@@ -14,6 +14,9 @@ const TABS = [["fil", "Fil"], ["msg", "Messages"], ["social", "Réseaux"], ["mai
 let all = [], view = [], tab = "fil", person = null, query = "", demo = false, state = {};
 let pos = 0, vel = 0, target = null, raf = 0, last = 0, tickAt = 0, H = 500, cardH = 300, focusY = 200;
 const nodes = new Map();
+let glass = true; try { glass = localStorage.getItem("cartes") !== "pleines"; } catch (e) { }
+function look(v) { glass = v; try { localStorage.setItem("cartes", v ? "verre" : "pleines"); } catch (e) { } document.body.className = v ? "glass" : "plain"; }
+look(glass);
 
 /* ---------- couleur de l'heure : chaque carte prend la lumière du moment où elle est arrivée ---------- */
 const SKY = [[0, .35, .085, 275], [5, .41, .1, 300], [7, .76, .1, 45], [10, .86, .065, 220], [14, .9, .075, 100], [17.5, .8, .13, 70], [20, .62, .16, 30], [22, .43, .12, 335], [24, .35, .085, 275]];
@@ -22,7 +25,7 @@ function sky(t) {
   while (SKY[i + 1][0] < h) i++;
   const A = SKY[i], B = SKY[i + 1], k = (h - A[0]) / (B[0] - A[0]), r = Math.PI / 180, m = (x, y) => x + (y - x) * k;
   const L = m(A[1], B[1]), a = m(A[2] * Math.cos(A[3] * r), B[2] * Math.cos(B[3] * r)), b = m(A[2] * Math.sin(A[3] * r), B[2] * Math.sin(B[3] * r));
-  return { bg: `oklab(${L.toFixed(3)} ${a.toFixed(3)} ${b.toFixed(3)})`, fg: L > .6 ? "#11131c" : "#f6f7fb" };
+  return { bg: `oklab(${L.toFixed(3)} ${a.toFixed(3)} ${b.toFixed(3)})`, fg: L > .6 ? "#11131c" : "#f6f7fb", mix: (l, al) => `oklab(${Math.min(L, l).toFixed(3)} ${(a * 1.25).toFixed(3)} ${(b * 1.25).toFixed(3)} / ${al})` };
 }
 
 /* ---------- dates ---------- */
@@ -85,7 +88,7 @@ function avatar(m) {
 const initials = s => { const w = (s || "").replace(/[^\p{L}\p{N} ]/gu, "").trim().split(/\s+/); return /^\d/.test(w[0] || "") || !w[0] ? "#" : (w[0][0] + (w[1] ? w[1][0] : "")).toUpperCase(); };
 function make(i) {
   const m = view[i], c = el("article", "card"), s = sky(m.t);
-  c.style.background = s.bg; c.style.color = s.fg; c.style.height = cardH + "px";
+  c._s = s; if (!glass) { c.style.background = s.bg; c.style.color = s.fg; } c.style.height = cardH + "px";
   const top = el("div", "top"), nm = el("div", "nm", m.who); nm.append(el("small", "", meta(m)));
   top.append(avatar(m), nm, el("time", "hr", hm(m.t))); c.append(top);
   if (m.pic) { const p = el("img", "pic"); p.alt = ""; p.src = m.pic; p.onerror = () => p.remove(); c.append(p); }
@@ -116,6 +119,7 @@ function draw() {
     else { y = focusY - d * (cardH + 60); rx = d * 14; }
     n.style.transform = `translate3d(0,${y.toFixed(1)}px,0) scale(${k.toFixed(4)}) rotateX(${rx.toFixed(2)}deg)`;
     n.style.zIndex = 200 - Math.round(d * 10); n.style.opacity = o;
+    if (glass) { const al = (.58 + .38 * Math.max(0, Math.min(1, (d - 2.5) / 2.5))).toFixed(2); if (n._a !== al) { n._a = al; n.style.setProperty("--tint", n._s.mix(.43, al)); } n.classList.toggle("blur", d < 5.5); n.classList.toggle("far", d > 3.5); n.style.setProperty("--sh", (d * 22).toFixed(1) + "%"); }
     const f = Math.abs(d) < .5; if (n._f !== f) { n._f = f; n.lastChild.style.visibility = f ? "" : "hidden"; n.setAttribute("aria-hidden", !f); }
   }
   const i = Math.round(pos);
@@ -186,6 +190,7 @@ function scrub(e) {
 /* ---------- en-tête, filtres, vide ---------- */
 function head() {
   const m = view[Math.max(0, Math.min(view.length - 1, Math.round(pos)))];
+  if (glass) { const t = m ? m.t : Date.now(), g = $("glow").style; g.setProperty("--g1", sky(t).mix(.52, 1)); g.setProperty("--g2", sky(t - 108e5).mix(.5, 1)); }
   $("back").hidden = !person && !searching();
   $("day").textContent = person ? person.name : m ? dayName(m.t) : "Strates";
   $("sub").textContent = person ? `${view.length} échange${view.length > 1 ? "s" : ""}${m ? " · " + dayName(m.t).toLowerCase() : ""}` : m ? ago(m.t) + (demo ? " · exemple" : "") : "";
@@ -244,6 +249,8 @@ function settings() {
     row("Démarrage automatique", "Active Strates dans la liste, sinon HyperOS coupe l'écoute", "autostart");
     row("Batterie", "Dans Économiseur de batterie, choisis « Aucune restriction »", "info");
   }
+  p.append(el("h3", "", "Aspect des cartes"));
+  const v = el("div", "seg"); [[true, "Verre"], [false, "Pleines"]].forEach(([k, t]) => { const b = btn("", t, () => { look(k); layout(); head(); settings(); }); b.setAttribute("aria-pressed", glass === k); v.append(b); }); p.append(v);
   p.append(el("h3", "", "Garder l'historique"));
   const g = el("div", "seg"); [[30, "30 jours"], [90, "3 mois"], [365, "1 an"]].forEach(([n, t]) => { const b = btn("", t, () => { if (N) N.days(n); reload(); }); b.setAttribute("aria-pressed", (state.days || 90) === n); g.append(b); }); p.append(g);
   if (state.apps && state.apps.length) {

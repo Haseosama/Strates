@@ -37,6 +37,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setAllowFileAccess(true);      // photos et icônes de notre propre dossier privé
         s.setAllowContentAccess(false);
+        s.setDomStorageEnabled(true);    // mémorise l'aspect des cartes
         s.setTextZoom(100);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return true; }
