@@ -29,17 +29,19 @@ final class Store extends SQLiteOpenHelper {
     }
 
     private Store(Context c) {
-        super(c, "strates.db", null, 1);
+        super(c, "strates.db", null, 2);
         ctx = c;
     }
 
     @Override public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE item(id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT UNIQUE, pkg TEXT, app TEXT,"
-                + " cat TEXT, who TEXT, grp TEXT, body TEXT, t INTEGER, sent INTEGER, av TEXT, pic TEXT, skey TEXT)");
+                + " cat TEXT, who TEXT, grp TEXT, body TEXT, t INTEGER, sent INTEGER, av TEXT, pic TEXT, skey TEXT, url TEXT)");
         db.execSQL("CREATE INDEX item_t ON item(t)");
     }
 
-    @Override public void onUpgrade(SQLiteDatabase db, int a, int b) { }
+    @Override public void onUpgrade(SQLiteDatabase db, int a, int b) {
+        if (a < 2) db.execSQL("ALTER TABLE item ADD COLUMN url TEXT");
+    }
 
     SharedPreferences prefs() { return ctx.getSharedPreferences("strates", Context.MODE_PRIVATE); }
 
@@ -62,10 +64,30 @@ final class Store extends SQLiteOpenHelper {
         return db.insertWithOnConflict("item", null, v, SQLiteDatabase.CONFLICT_IGNORE) >= 0;
     }
 
+    /** Élément déposé par Strates Relais (voir Feed). */
+    boolean addFeed(ContentValues in) {
+        String pkg = s(in, "pkg"), uid = s(in, "uid");
+        Long t = in.getAsLong("t");
+        if (pkg.isEmpty() || uid.isEmpty() || t == null || hidden().contains(pkg)) return false;
+        if (t < System.currentTimeMillis() - prefs().getInt("days", 90) * 86400000L) return false;
+        String url = s(in, "url");
+        ContentValues v = new ContentValues();
+        v.put("uid", "feed:" + uid); v.put("pkg", pkg); v.put("app", s(in, "app")); v.put("cat", "social");
+        v.put("who", s(in, "who")); v.put("grp", ""); v.put("body", s(in, "body")); v.put("t", t);
+        v.put("sent", Boolean.TRUE.equals(in.getAsBoolean("sent")) ? 1 : 0);
+        v.put("av", image(s(in, "av"))); v.put("pic", image(s(in, "pic"))); v.put("skey", "");
+        v.put("url", url.startsWith("https://") ? url : "");
+        return getWritableDatabase().insertWithOnConflict("item", null, v, SQLiteDatabase.CONFLICT_IGNORE) >= 0;
+    }
+
+    private static String s(ContentValues v, String k) { String x = v.getAsString(k); return x == null ? "" : x; }
+
+    static String image(String n) { return n.matches("[pa]_[A-Za-z0-9]{1,80}\\.(jpg|png)") ? n : ""; }
+
     void load(JSONArray out, int max) throws Exception {
         Set<String> hidden = hidden();
         Cursor c = getReadableDatabase().rawQuery(
-                "SELECT id,pkg,app,cat,who,grp,body,t,sent,av,pic,skey FROM item ORDER BY t DESC LIMIT " + max, null);
+                "SELECT id,pkg,app,cat,who,grp,body,t,sent,av,pic,skey,url FROM item ORDER BY t DESC LIMIT " + max, null);
         try {
             while (c.moveToNext()) {
                 if (hidden.contains(c.getString(1))) continue;
@@ -74,6 +96,7 @@ final class Store extends SQLiteOpenHelper {
                         .put("cat", c.getString(3)).put("who", c.getString(4)).put("group", c.getString(5))
                         .put("text", c.getString(6)).put("t", c.getLong(7)).put("out", c.getInt(8) == 1)
                         .put("av", url(c.getString(9))).put("pic", url(c.getString(10))).put("key", c.getString(11))
+                        .put("url", c.isNull(12) ? "" : c.getString(12))
                         .put("icon", url("i_" + c.getString(1) + ".png"));
                 out.put(o);
             }

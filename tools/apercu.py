@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 R = pathlib.Path(__file__).resolve().parent.parent
 U = (R / "app/assets/index.html").as_uri()
 MOCK = """window.calls=[];window.L=%s;const now=Date.now();
-window.Native={state:()=>JSON.stringify({listen:L,calls:true,sms:true,contacts:true,days:90,xiaomi:true,apps:[{pkg:'a',app:'WhatsApp',n:3,hidden:false,icon:''}]}),
+window.Native={state:()=>JSON.stringify({listen:L,calls:true,sms:true,contacts:true,days:90,xiaomi:true,relay:true,apps:[{pkg:'a',app:'WhatsApp',n:3,hidden:false,icon:''}]}),
 load:()=>JSON.stringify(window.D||[]),canReply:k=>k==='k1',reply:(...a)=>{calls.push(['reply',...a]);return true},tick(){},
 open:(...a)=>calls.push(['open',...a]),ask:w=>calls.push(['ask',w]),hide:(...a)=>calls.push(['hide',...a]),days:n=>calls.push(['days',n]),remove:i=>calls.push(['remove',i]),clear:()=>calls.push(['clear'])};
 const b=(o)=>Object.assign({src:'n',pkg:'a',app:'WhatsApp',cat:'msg',group:'',av:'',pic:'',key:'',icon:'',out:false},o);

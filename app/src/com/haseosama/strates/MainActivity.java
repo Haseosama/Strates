@@ -23,6 +23,7 @@ import org.json.JSONObject;
 import java.util.Set;
 
 public class MainActivity extends Activity {
+    private static final String RELAY = "com.haseosama.strates.relais";
     private WebView web;
     private boolean ready;
     private String insets = "";
@@ -147,6 +148,7 @@ public class MainActivity extends Activity {
                         .put("contacts", Phone.can(MainActivity.this, "READ_CONTACTS"))
                         .put("days", db.prefs().getInt("days", 90))
                         .put("xiaomi", Build.MANUFACTURER.toLowerCase().contains("xiaomi"))
+                        .put("relay", getPackageManager().getLaunchIntentForPackage(RELAY) != null)
                         .put("apps", db.apps()).toString();
             } catch (Exception e) { return "{}"; }
         }
@@ -162,7 +164,7 @@ public class MainActivity extends Activity {
             return true;
         }
 
-        @JavascriptInterface public void open(final String key, final String pkg, final String num, final String src) {
+        @JavascriptInterface public void open(final String key, final String pkg, final String num, final String src, final String url) {
             runOnUiThread(new Runnable() {
                 @Override public void run() {
                     if ("c".equals(src)) { tryStart(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", num, null))); return; }
@@ -172,6 +174,10 @@ public class MainActivity extends Activity {
                         startIntentSender(p.getIntentSender(), null, 0, 0, 0, launchOptions());
                         return;
                     } catch (Exception ignored) { }
+                    if (url.startsWith("https://")) {
+                        Intent v = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                        if (tryStart(new Intent(v).setPackage(pkg)) || tryStart(v)) return;
+                    }
                     Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
                     if (i != null) tryStart(i);
                 }
@@ -188,6 +194,9 @@ public class MainActivity extends Activity {
                         if (!tryStart(i)) tryStart(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
                     } else if (what.equals("info")) {
                         tryStart(appInfo());
+                    } else if (what.equals("relay")) {
+                        Intent i = getPackageManager().getLaunchIntentForPackage(RELAY);
+                        if (i != null) tryStart(i);
                     } else if (what.equals("autostart")) {
                         Intent i = new Intent().setComponent(new ComponentName("com.miui.securitycenter",
                                 "com.miui.permcenter.autostart.AutoStartManagementActivity"));

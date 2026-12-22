@@ -212,7 +212,7 @@ function empty() {
 }
 
 /* ---------- fiche ---------- */
-function open(m) { if (m.demo) return toast("C'est un exemple : rien à ouvrir."); if (N) N.open(m.key || "", m.pkg || "", m.num || "", m.src); }
+function open(m) { if (m.demo) return toast("C'est un exemple : rien à ouvrir."); if (N) N.open(m.key || "", m.pkg || "", m.num || "", m.src, m.url || ""); }
 function title(p, txt, fn, icon) { const h = el("div", "hd"), b = btn("ib", null, fn); b.setAttribute("aria-label", "Fermer"); b.append(svg(icon || "close")); h.append(b, el("h2", "", txt)); p.append(h); }
 function detail(m, focus) {
   const p = $("det"); p.textContent = ""; p.hidden = false; p.scrollTop = 0;
@@ -246,6 +246,7 @@ function settings() {
   acc("Notifications", "Messages, réseaux et e-mails de toutes tes applis", state.listen, "listen");
   acc("Appels", "Journal d'appels et noms des contacts", state.calls, "calls");
   acc("SMS", "Les SMS déjà reçus et envoyés", state.sms, "sms");
+  if (state.relay) { const r = btn("row", null, () => N.ask("relay")), s = el("span", "", "Instagram et Facebook"); s.append(el("small", "", "Tes publications et leurs commentaires, avec Strates Relais")); r.append(s, el("em", "", "Ouvrir")); p.append(r); }
   if (!state.listen || !state.calls || !state.sms) blocked(p);
   if (state.xiaomi) {
     p.append(el("h3", "", "Rester actif sur Xiaomi"));

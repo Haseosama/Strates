@@ -216,10 +216,12 @@ public class Capture extends NotificationListenerService {
         return "";
     }
 
-    private void saveIcon(Store db, String pkg) {
+    private void saveIcon(Store db, String pkg) { saveIcon(this, db, pkg); }
+
+    static void saveIcon(Context c, Store db, String pkg) {
         String name = "i_" + pkg + ".png";
         if (new File(db.dir(), name).exists()) return;
-        try { db.save(name, getPackageManager().getApplicationIcon(pkg), 144); } catch (Exception ignored) { }
+        try { db.save(name, c.getPackageManager().getApplicationIcon(pkg), 144); } catch (Exception ignored) { }
     }
 
     private String appName(String pkg) {
